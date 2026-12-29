@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hamlet — played out in 2D</title>
+<style>
+  * { box-sizing: border-box; }
+  html { background: #07070d; }
+  body { margin: 0; color: #cfd3f0; font: 18px/1.65 Georgia, "Times New Roman", serif; }
+  a { color: #9fb0ff; }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 24px 80px; }
+  header { text-align: center; padding: 72px 0 36px; background: radial-gradient(ellipse at 50% 0, #1a2250 0, #07070d 70%); margin: 0 -24px; }
+  h1 { margin: 0; font-size: 64px; font-weight: 400; letter-spacing: .24em; color: #f1e6c6; padding-left: .24em; }
+  .sub { margin: 6px 0 0; font-size: 24px; color: #ffd866; letter-spacing: .08em; }
+  .by { margin: 14px 0 0; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; color: #7c84b8; letter-spacing: .12em; text-transform: uppercase; }
+  .cta { margin: 34px 0 0; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 26px; border: 2px solid #ffd866; border-radius: 10px; color: #ffd866; text-decoration: none; background: #0d1352; font-size: 20px; }
+  .btn:hover { background: #17205f; }
+  .btn.alt { border-color: #5a66b0; color: #b8c2f4; background: transparent; }
+  #resume { display: none; }
+  h2 { margin: 56px 0 6px; font-size: 30px; font-weight: 400; color: #f1e6c6; letter-spacing: .04em; }
+  h2 + .lede { margin-top: 0; color: #8e98d6; font-size: 16px; font-style: italic; }
+  h3 { margin: 26px 0 4px; font-size: 20px; color: #ffd866; font-weight: 400; }
+  p { margin: 12px 0; }
+  ul { padding-left: 22px; } li { margin: 6px 0; }
+  .card { background: #0c1136; border: 2px solid #1e2660; border-radius: 12px; padding: 18px 22px; margin: 14px 0; }
+  .acts { display: grid; gap: 14px; }
+  .act { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: start; background: #0c1136; border: 2px solid #1e2660; border-radius: 12px; padding: 18px 22px; }
+  .act .no { font-size: 46px; line-height: 1; color: #ffd866; text-align: center; letter-spacing: .02em; }
+  .act .no small { display: block; font: 11px/1.2 ui-monospace, Menlo, monospace; color: #7c84b8; letter-spacing: .14em; margin-bottom: 6px; }
+  .act h3 { margin: 0; font-size: 22px; color: #f1e6c6; }
+  .act h3 a { color: inherit; text-decoration: none; } .act h3 a:hover { color: #ffd866; }
+  .act p { margin: 6px 0 10px; font-size: 16.5px; }
+  .scenes { display: flex; flex-wrap: wrap; gap: 8px; font: 13px/1.3 ui-monospace, Menlo, Consolas, monospace; }
+  .scenes a { text-decoration: none; padding: 5px 10px; border: 1px solid #2b3470; border-radius: 6px; color: #9fb0ff; background: #080c28; }
+  .scenes a:hover { border-color: #ffd866; color: #ffd866; }
+  .done { color: #7bd88f; font: 12px ui-monospace, Menlo, monospace; margin-left: 10px; letter-spacing: .08em; }
+  .cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+  .who { display: flex; gap: 14px; background: #0c1136; border: 2px solid #1e2660; border-radius: 12px; padding: 12px 14px; font-size: 15.5px; line-height: 1.45; }
+  .who img { width: 60px; height: 72px; flex: none; image-rendering: pixelated; background: #070a22; border-radius: 6px; }
+  .who b { display: block; color: #f1e6c6; font-size: 17px; } .who i { color: #8e9ad8; display: block; font-size: 14px; margin-bottom: 3px; }
+  details { background: #0c1136; border: 2px solid #1e2660; border-radius: 12px; padding: 14px 22px; margin: 16px 0; }
+  summary { cursor: pointer; color: #ffd866; font-size: 19px; }
+  details[open] summary { margin-bottom: 8px; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; font-size: 16px; }
+  kbd { font: 13px ui-monospace, Menlo, monospace; background: #151b4a; border: 1px solid #343e8a; border-bottom-width: 3px; border-radius: 5px; padding: 1px 8px; color: #e9ecff; white-space: nowrap; }
+  a:focus-visible, summary:focus-visible, .btn:focus-visible { outline: 3px solid #ffd866; outline-offset: 3px; border-radius: 6px; }
+  .pad { color: #7ad6c0; }
+  footer { margin-top: 64px; padding-top: 22px; border-top: 1px solid #1e2660; font-size: 14.5px; color: #7c84b8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 style="font-size:60px">HAMLET</h1>
+  <div class="sub">The Tragedy of Hamlet, Prince of Denmark</div>
+  <div class="by">William Shakespeare · played out in 2D</div>
+  <div class="cta">
+    <a class="btn" id="resume" href="#"></a>
+    <a class="btn" href="hamlet-act1.html">Begin at Act I</a>
+    <a class="btn alt" href="#before">Before you start</a>
+    <a class="btn alt" href="plays.html">All plays</a>
+    <a class="btn alt" href="plays.html">All plays</a>
+  </div>
+</header>
+
+<p style="margin-top:34px">Hamlet is a play about a young man who has been told to do something terrible, and cannot quite make himself do it. It is also a ghost story, a murder mystery, a family drama, and the play that has made more people ask what Shakespeare meant than any other. This edition lets you read it like a story. Characters walk on and off a small stage, and every speech appears in a bubble, in <strong>Shakespeare's exact words</strong>, one press of <kbd>Space</kbd> at a time. If the language gets in the way, one button switches any speech to a <strong>modern-English paraphrase</strong> and back again. It's meant to make the play easier to follow, not to replace the text.</p>
+
+<h2 id="before">Before you start</h2>
+<p class="lede">A few minutes of context, with no spoilers beyond the first act.</p>
+
+<h3>The setting</h3>
+<p>The play is set at <strong>Elsinore</strong>, the royal castle of <strong>Denmark</strong>, in a vague, long-ago past of kings, courtiers and sword-fights. Shakespeare wrote it around 1600, working from an old Scandinavian story of a prince called Amleth, and probably from an earlier stage play that is now lost. It is his longest play, and the text you read here is the full-length version, so it takes a while. There is no rush.</p>
+
+<h3>The situation</h3>
+<p>King Hamlet has died, and his brother <strong>Claudius</strong> has taken the throne and married the widow, <strong>Gertrude</strong>, within two months of the funeral. Their son <strong>Prince Hamlet</strong> has come home from university at Wittenberg, and is still in mourning black. Norway, whose old king was killed by Hamlet's father, is raising an army. And on the castle battlements, the night watch has started to see something that looks very much like the dead King.</p>
+
+<h3>Things that make it easier to follow</h3>
+<ul>
+  <li><strong>Verse and prose.</strong> Most speeches are in unrhymed verse (the player breaks it into its original lines). When Hamlet is playing the madman, and when several of the minor characters speak, it switches to ordinary prose.</li>
+  <li><strong>Soliloquies.</strong> When a character is alone on stage and thinking aloud, you are hearing their private thoughts. Hamlet has several of them, and they are the heart of the play.</li>
+  <li><strong>Names and titles.</strong> Claudius is called <em>the King</em> and Gertrude <em>the Queen</em> in the script; characters are also called by their titles, so <em>Denmark</em> can mean the King himself, and <em>Norway</em> a different one. <em>Liege</em> and <em>my lord</em> are courtesy titles. You will see the speaker labels <em>King</em> and <em>Queen</em> shown as Claudius and Gertrude.</li>
+  <li><strong>Wordplay.</strong> Hamlet is the wittiest person in the play and the most difficult to follow, because his jokes are puns and his questions are traps. If a reply makes no sense, try the modern-English button.</li>
+  <li><strong>Pretending.</strong> The play is full of acting: people spy, put on a show, and say one thing while meaning another. Watching who is pretending, and why, is a good way to keep track of the plot.</li>
+  <li><strong>The old language.</strong> Words like <em>thou/thee</em> (you), <em>hath</em> (has), <em>anon</em> (soon), <em>prithee</em> (please) look strange for a page or two, then stop being strange. If a word defeats you, select it in the bubble and look it up.</li>
+</ul>
+
+<h3>Themes to carry with you</h3>
+<p>What you owe the dead; whether to act, and when; the gap between how things look and how they are; whether madness can be acted, and whether acting can be madness; mortality; and the theatre itself. You don't need to look for these. They will find you.</p>
+
+<h2 id="acts">The five acts</h2>
+<p class="lede">Each card gives a spoiler-free taste of what to expect. Jump straight to any scene.</p>
+<div class="acts">
+<div class="act" data-act="1"><div class="no"><small>ACT</small>I</div><div><h3><a href="hamlet-act1.html">A ghost on the battlements</a></h3><p>Soldiers on watch see the dead King walking. His son is told what happened, and promises to remember.</p><div class="scenes"><a href="hamlet-act1.html#scene1">1 &middot; Elsinore</a><a href="hamlet-act1.html#scene2">2 &middot; Elsinore</a><a href="hamlet-act1.html#scene3">3 &middot; A room in Polonius’s house</a><a href="hamlet-act1.html#scene4">4 &middot; The platform</a><a href="hamlet-act1.html#scene5">5 &middot; A more remote part of the Castle</a></div></div></div>
+<div class="act" data-act="2"><div class="no"><small>ACT</small>II</div><div><h3><a href="hamlet-act2.html">An antic disposition</a></h3><p>Hamlet acts strangely on purpose, the court tries to work out why, and a company of actors comes to town.</p><div class="scenes"><a href="hamlet-act2.html#scene1">1 &middot; A room in Polonius’s house</a><a href="hamlet-act2.html#scene2">2 &middot; A room in the Castle</a></div></div></div>
+<div class="act" data-act="3"><div class="no"><small>ACT</small>III</div><div><h3><a href="hamlet-act3.html">The play’s the thing</a></h3><p>A play is staged to catch a king’s conscience, and a conversation in the Queen’s room goes badly wrong.</p><div class="scenes"><a href="hamlet-act3.html#scene1">1 &middot; A room in the Castle</a><a href="hamlet-act3.html#scene2">2 &middot; A hall in the Castle</a><a href="hamlet-act3.html#scene3">3 &middot; A room in the Castle</a><a href="hamlet-act3.html#scene4">4 &middot; Another room in the Castle</a></div></div></div>
+<div class="act" data-act="4"><div class="no"><small>ACT</small>IV</div><div><h3><a href="hamlet-act4.html">Everything comes apart</a></h3><p>Hamlet is sent away. Ophelia loses her mind, Laertes comes home for revenge, and the King has a plan.</p><div class="scenes"><a href="hamlet-act4.html#scene1">1 &middot; A room in the Castle</a><a href="hamlet-act4.html#scene2">2 &middot; Another room in the Castle</a><a href="hamlet-act4.html#scene3">3 &middot; Another room in the Castle</a><a href="hamlet-act4.html#scene4">4 &middot; A plain in Denmark</a><a href="hamlet-act4.html#scene5">5 &middot; Elsinore</a><a href="hamlet-act4.html#scene6">6 &middot; Another room in the Castle</a><a href="hamlet-act4.html#scene7">7 &middot; Another room in the Castle</a></div></div></div>
+<div class="act" data-act="5"><div class="no"><small>ACT</small>V</div><div><h3><a href="hamlet-act5.html">The readiness is all</a></h3><p>A churchyard, a fencing match, and the end of the story.</p><div class="scenes"><a href="hamlet-act5.html#scene1">1 &middot; A churchyard</a><a href="hamlet-act5.html#scene2">2 &middot; A hall in the Castle</a></div></div></div>
+</div>
+
+<h2 id="cast">The cast</h2>
+<p class="lede">The people you'll meet most. Inside the player, a panel beside the stage shows who is on stage and who is speaking.</p>
+<div class="cast" id="cast"></div>
+
+<h2>The whole story, in brief</h2>
+<details>
+  <summary>Full plot summary (spoilers!)</summary>
+  <p><strong>Act I.</strong> On the battlements of Elsinore, the guards and Hamlet's friend Horatio see the ghost of the dead King. Inside, the new King Claudius deals with the threat from Norway and gives Laertes leave to return to France, but will not let Hamlet go back to Wittenberg. Hamlet wishes he were dead. Polonius warns his daughter Ophelia off Hamlet. The Ghost speaks to Hamlet alone: it was murdered by Claudius, who poured poison in its ear, and it demands revenge. Hamlet makes his friends swear to secrecy and says he may “put an antic disposition on”.</p>
+  <p><strong>Act II.</strong> Polonius sends Reynaldo to spy on Laertes in Paris. Ophelia reports that Hamlet burst into her room, wild and silent. Claudius and Gertrude send for Rosencrantz and Guildenstern to find out what is wrong with him; Polonius decides it is love. Hamlet toys with all of them. A company of players arrives, and Hamlet decides to have them stage a murder like his father's, to watch the King's face.</p>
+  <p><strong>Act III.</strong> Hamlet speaks “To be, or not to be”, then is rude and cruel to Ophelia while the King and Polonius listen from hiding. The play, <em>The Murder of Gonzago</em>, is performed. Claudius stops it, and Hamlet is sure. He finds Claudius at prayer and does not strike, because it would send him to heaven. In his mother's room, he hears a noise behind the arras, stabs through it, and kills Polonius. The Ghost returns to remind him of his task.</p>
+  <p><strong>Act IV.</strong> Claudius sends Hamlet to England with Rosencrantz and Guildenstern, with a letter ordering his death. On the way Hamlet sees Fortinbras's army marching to fight over a worthless piece of land, and reproaches himself. Ophelia, grieving for her father, goes mad. Laertes storms the castle at the head of a mob; Claudius calms him and plans, with him, a fencing match in which Laertes's foil will be poisoned. News comes that Hamlet is back. Gertrude reports that Ophelia has drowned.</p>
+  <p><strong>Act V.</strong> In a churchyard, two gravediggers joke about death while they dig Ophelia's grave. Hamlet picks up the skull of Yorick, the old court jester. Ophelia's funeral arrives, and Hamlet and Laertes fight in the grave. Hamlet tells Horatio how he escaped: he found the letter, and rewrote it, so that Rosencrantz and Guildenstern were sent to their deaths. At the fencing match, Laertes wounds Hamlet with the poisoned foil; they exchange weapons, and Hamlet wounds Laertes. Gertrude drinks the poisoned cup meant for Hamlet and dies. Laertes confesses, and Hamlet stabs Claudius. Hamlet dies in Horatio's arms and names Fortinbras his successor; Fortinbras arrives to take the throne.</p>
+</details>
+
+<h2 id="how">How the player works</h2>
+<div class="card">
+  <div class="keys">
+    <div><kbd>Space</kbd> <kbd>→</kbd> <kbd>click</kbd></div><div>Finish the line being typed; press again for the next. The last press of an act moves on to the next act.</div>
+    <div><kbd>←</kbd> <kbd>Backspace</kbd></div><div>Step back. At the very start of an act, goes to the end of the previous one.</div>
+    <div><kbd>1</kbd> … <kbd>7</kbd></div><div>Jump to that scene of the current act.</div>
+    <div><kbd>T</kbd> or the <em>Original | Modern</em> button</div><div>Switch the dialogue between Shakespeare's words and a modern-English paraphrase. Your place in the speech is kept, and so is your choice, in every act.</div>
+    <div><kbd>C</kbd></div><div>Hide or show the “who's on stage” panel.</div>
+    <div><kbd>F</kbd></div><div>Fullscreen.</div>
+  </div>
+  <h3 style="margin-top:22px">With a game controller</h3>
+  <p style="font-size:16px">Pair your controller in your computer's Bluetooth settings, open this page, and press any button once (browsers only notice a controller after it has been used). Then:</p>
+  <div class="keys pad">
+    <div><kbd>A</kbd> <kbd>D-pad →</kbd> <kbd>RT</kbd></div><div>Next &nbsp;(hold <kbd>D-pad →</kbd> or the left stick to keep going)</div>
+    <div><kbd>B</kbd> <kbd>D-pad ←</kbd> <kbd>LT</kbd></div><div>Back</div>
+    <div><kbd>X</kbd></div><div>Original / modern English</div>
+    <div><kbd>Y</kbd></div><div>Show or hide the cast panel</div>
+    <div><kbd>LB</kbd> <kbd>RB</kbd></div><div>Previous / next scene</div>
+    <div><kbd>Start</kbd></div><div>Back to this index</div>
+  </div>
+  <p style="font-size:16px">On this page, the D-pad moves between links and <kbd>A</kbd> opens the highlighted one. (PlayStation buttons: ✕ = A, ○ = B, □ = X, △ = Y. Switch layouts are usually the same positions: B = A, A = B, Y = X, X = Y.)</p>
+  <p style="font-size:16px;margin-bottom:0">Your place is remembered in this browser, so you can close the tab and pick up later from here. The staging (who stands where, who falls, who carries a torch) is my interpretation. The words are not.</p>
+</div>
+
+<footer>
+  The original text is <em>The Tragedy of Hamlet, Prince of Denmark</em> from <a href="https://www.gutenberg.org/ebooks/1524">Project Gutenberg</a> (#1524), in the public domain. The modern-English paraphrase of each speech was supplied with the project. The pixel characters, staging, cast descriptions, and this introduction were made for this player and are not Shakespeare’s words.
+</footer>
+</div>
+
+<script>
+(() => {
+/* Shared by the game pages and the index: the cast's look, and how to draw one sprite. */
+const U = 3;   // size of one sprite "pixel" on the 960x540 stage
+
+const CHARS = {
+  // ---- Venice
+  rod:   { name: 'Roderigo', skin: '#e8c9a4', hair: '#7a4a22', style: 'short', top: '#3b5ba8', trim: '#e8d27a', pants: '#2a2f55', hat: 'plume', hatc: '#2c3d78', sword: true },
+  iago:  { name: 'Iago', skin: '#dcb78d', hair: '#2a1c14', style: 'short', beard: '#2a1c14', goatee: true, top: '#2f6b4a', trim: '#c9a24a', pants: '#3a2a20', cloak: '#4a3626', sword: true },
+  bra:   { name: 'Brabantio', skin: '#e6c7a2', hair: '#c9c9d2', style: 'bald', beard: '#e8e8ee', robe: true, top: '#6a2f8a', trim: '#e8d27a', hat: 'senator', hatc: '#1d1230' },
+  oth:   { name: 'Othello', skin: '#6e4528', hair: '#17110e', style: 'short', top: '#f0efe8', trim: '#d4a82e', belt: '#d4a82e', pants: '#2b2f45', cloak: '#a8262e', sword: true },
+  cas:   { name: 'Cassio', skin: '#ebcaa5', hair: '#5a3a22', style: 'short', top: '#b7342f', trim: '#e8d27a', pants: '#2f3350', sword: true },
+  des:   { name: 'Desdemona', skin: '#f3d6bb', hair: '#b9823c', style: 'long', robe: true, top: '#f4efe6', trim: '#7aa0d8', belt: '#7aa0d8' },
+  duke:  { name: 'Duke', skin: '#e6c7a2', hair: '#d8d8e0', style: 'short', beard: '#d8d8e0', robe: true, top: '#b8302b', trim: '#e8c24a', hat: 'corno', hatc: '#b8302b' },
+  sen1:  { name: 'First Senator', short: 'Senator', skin: '#e0bf9a', hair: '#8e8e9a', style: 'bald', beard: '#8e8e9a', robe: true, top: '#7a2a3a', trim: '#d8c070', hat: 'senator', hatc: '#161616' },
+  sen2:  { name: 'Second Senator', short: 'Senator', skin: '#dcb995', hair: '#4b4038', style: 'short', robe: true, top: '#2f3f7a', trim: '#d8c070', hat: 'senator', hatc: '#161616' },
+  // ---- Cyprus and the rest of the household
+  emi:   { name: 'Emilia', skin: '#e9c9a6', hair: '#3b2a20', style: 'long', robe: true, top: '#8a4a36', trim: '#e0c080', belt: '#e0c080', hat: 'coif', hatc: '#ece4d0' },
+  mon:   { name: 'Montano', skin: '#dcb68c', hair: '#9a9aa6', style: 'short', beard: '#9a9aa6', top: '#2f5a4a', trim: '#c8b060', pants: '#2a2f2a', cloak: '#3a4a3a', sword: true },
+  bia:   { name: 'Bianca', skin: '#f0d0b0', hair: '#2a1810', style: 'long', robe: true, top: '#d0602f', trim: '#f0c860', belt: '#f0c860' },
+  gra:   { name: 'Gratiano', skin: '#e2c29c', hair: '#a8a8b4', style: 'bald', beard: '#a8a8b4', robe: true, top: '#2f4a8a', trim: '#d8c070', hat: 'senator', hatc: '#1a1a2a' },
+  lod:   { name: 'Lodovico', skin: '#e6c7a2', hair: '#3a2a20', style: 'short', top: '#4a2f6a', trim: '#e0c870', belt: '#e0c870', pants: '#1f1a2a', cloak: '#2a2038', hat: 'plume', hatc: '#241a3a', sword: true },
+  clown: { name: 'Clown', skin: '#e6c7a2', hair: '#8a3a2a', style: 'short', top: '#c8432f', trim: '#f0c030', belt: '#f0c030', pants: '#2f5fa8', hat: 'jester', hatc: '#2f9a5a' },
+  herald:{ name: 'Herald', skin: '#e0bd98', hair: '#4a3020', style: 'short', top: '#e8d27a', trim: '#b8302b', pants: '#3a2a20', hat: 'plume', hatc: '#b8302b', prop: 'trumpet' },
+  // ---- crowd and extras (grouped into one card in the cast panel)
+  off1:  { name: 'Officer', skin: '#e2c09c', hair: '#3a2a1c', style: 'short', top: '#6b6f7e', trim: '#aab0c0', pants: '#3a3f52', hat: 'helm', sword: true },
+  off2:  { name: 'Officer', skin: '#d9b48c', hair: '#2a2018', style: 'short', top: '#6b6f7e', trim: '#aab0c0', pants: '#3a3f52', hat: 'helm', sword: true },
+  co1:   { name: 'Officer', skin: '#e2c09c', hair: '#3a2a1c', style: 'short', top: '#6b6f7e', trim: '#aab0c0', pants: '#3a3f52', hat: 'helm', sword: true },
+  co2:   { name: 'Officer', skin: '#d9b48c', hair: '#2a2018', style: 'short', top: '#6b6f7e', trim: '#aab0c0', pants: '#3a3f52', hat: 'helm', sword: true },
+  g1:    { name: 'Officer', skin: '#e2c09c', hair: '#5a3a22', style: 'short', top: '#5b4a3a', trim: '#aa8a5a', pants: '#2f2a24', hat: 'helm', sword: true },
+  g2:    { name: 'Officer', skin: '#d6b08a', hair: '#1f1812', style: 'short', top: '#5b4a3a', trim: '#aa8a5a', pants: '#2f2a24', hat: 'helm', sword: true },
+  g3:    { name: 'Officer', skin: '#e2c09c', hair: '#3a2a1c', style: 'short', top: '#5b4a3a', trim: '#aa8a5a', pants: '#2f2a24', hat: 'helm', sword: true },
+  g4:    { name: 'Officer', skin: '#d9b48c', hair: '#2a2018', style: 'short', top: '#5b4a3a', trim: '#aa8a5a', pants: '#2f2a24', hat: 'helm', sword: true },
+  sv1:   { name: 'Servant', skin: '#e2c09c', hair: '#6a4a2a', style: 'short', top: '#8a6f4a', trim: '#b89a66', pants: '#3a3024', hat: 'cap', hatc: '#5a4630' },
+  sv2:   { name: 'Servant', skin: '#d9b48c', hair: '#2a2018', style: 'short', top: '#7a7f5a', trim: '#aaa86a', pants: '#3a3024', hat: 'cap', hatc: '#4e5238' },
+  att1:  { name: 'Attendant', skin: '#e2c09c', hair: '#4a3020', style: 'short', top: '#4f5d7a', trim: '#aab6d8', pants: '#2a2f40', hat: 'cap', hatc: '#34405a' },
+  att2:  { name: 'Attendant', skin: '#d6b08a', hair: '#1f1812', style: 'short', top: '#4f6a5a', trim: '#aad8c0', pants: '#2a3a30', hat: 'cap', hatc: '#34503f' },
+  att3:  { name: 'Attendant', skin: '#e2c09c', hair: '#6a4a2a', style: 'short', top: '#7a5f7a', trim: '#d8b8d8', pants: '#2f2a3a', hat: 'cap', hatc: '#4e3a50' },
+  gen1:  { name: 'Gentleman', skin: '#e2c09c', hair: '#4a3020', style: 'short', top: '#3f6a8a', trim: '#d8c070', pants: '#2a3040', hat: 'cap', hatc: '#2a4a64' },
+  gen2:  { name: 'Gentleman', skin: '#d6b08a', hair: '#1f1812', style: 'short', top: '#8a5a3a', trim: '#d8c070', pants: '#2f2a24', hat: 'cap', hatc: '#5a3a24' },
+  gen3:  { name: 'Gentleman', skin: '#e6c7a2', hair: '#7a5a3a', style: 'short', top: '#5a7a4a', trim: '#d8c070', pants: '#2a3a2a', hat: 'cap', hatc: '#3a5a2a' },
+  gen4:  { name: 'Gentleman', skin: '#dcb68c', hair: '#2a2018', style: 'short', top: '#7a3a4a', trim: '#d8c070', pants: '#3a2a30', hat: 'cap', hatc: '#5a2434' },
+  mus1:  { name: 'Musician', skin: '#e2c09c', hair: '#5a3a22', style: 'short', top: '#6a4a8a', trim: '#e0c870', pants: '#2a2438', hat: 'beret', hatc: '#4a2f6a' },
+  mus2:  { name: 'Musician', skin: '#d9b48c', hair: '#2a2018', style: 'short', top: '#3a6a6a', trim: '#e0c870', pants: '#243434', hat: 'beret', hatc: '#2a4a4a' },
+  mus3:  { name: 'Musician', skin: '#e6c7a2', hair: '#8a5a2a', style: 'short', top: '#8a6a3a', trim: '#e0c870', pants: '#34281a', hat: 'beret', hatc: '#5a4224' },
+  ppl1:  { name: 'Townsman', skin: '#d9b48c', hair: '#2a2018', style: 'short', top: '#a07a4a', trim: '#c8aa78', pants: '#3a2c20', hat: 'cap', hatc: '#6a4a2a' },
+  ppl2:  { name: 'Townswoman', skin: '#e6c7a2', hair: '#4a2a1a', style: 'long', robe: true, top: '#a84a5a', trim: '#e0c080', belt: '#e0c080', hat: 'coif', hatc: '#ece4d0' },
+  ppl3:  { name: 'Townsman', skin: '#dcb68c', hair: '#7a5a3a', style: 'short', top: '#5a7a8a', trim: '#aac0c8', pants: '#2a3238', hat: 'cap', hatc: '#34505a' },
+  sailor:{ name: 'Sailor', skin: '#d7ad84', hair: '#6a4a2a', style: 'short', top: '#e8e6dc', trim: '#2f4f8f', pants: '#2f4f8f', hat: 'sailor' },
+  mess:  { name: 'Messenger', skin: '#e2c09c', hair: '#3a2a1c', style: 'short', top: '#a8864a', trim: '#e8d27a', pants: '#4a3a24', hat: 'plume', hatc: '#6a4a2a' },
+};
+
+// Plays add their own hats / hand-held props here:  HATS.name = (R, s) => {...};  PROPS.name = (R, s) => {...}   (R(x, y, w, h, colour) in sprite pixels)
+const HATS = {}, PROPS = {};
+
+function shade(h, a) {
+  const n = parseInt(h.slice(1), 16);
+  const c = s => Math.max(0, Math.min(255, ((n >> s) & 255) + a));
+  return '#' + ((1 << 24) | (c(16) << 16) | (c(8) << 8) | c(0)).toString(16).slice(1);
+}
+
+/* Draw one character on canvas context `c`.
+   a: { spec, x, y (feet), face (+1/-1), alpha, phase, walking, speaking, drawn, torch, lying, mode }
+   lights: array; torches push a glow into it. */
+function drawActor(c, a, t, lights) {
+  const s = a.spec;
+  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x * U, y * U, w * U, h * U); };
+  c.save(); c.globalAlpha = a.alpha * (s.ghost ? .55 : 1);
+  const sw = a.walking ? Math.sin(a.phase) : 0;
+  const talk = a.speaking && Math.sin(t * 11) > 0;
+  const bob = a.lying ? 0 : a.walking ? -Math.abs(Math.sin(a.phase)) * 2 : (a.speaking && Math.sin(t * 5) > .75 ? -2 : 0);
+  if (a.lying) {                                  // lying on the floor (or a bed): rotate the whole figure
+    c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(a.x, a.y + 2, 46, 8, 0, 0, 7); c.fill();
+    c.translate(Math.round(a.x - 44 * a.face), Math.round(a.y - 14)); c.scale(a.face, 1); c.rotate(Math.PI / 2);
+  } else {
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(a.x, a.y, 8 * U, 2.2 * U, 0, 0, 7); c.fill();
+    c.translate(Math.round(a.x), Math.round(a.y + bob)); c.scale(a.face, 1);
+  }
+  if (s.cloak) { R(-6, -14, 12, 12, s.cloak); R(-6, -3, 12, 1, shade(s.cloak, -30)); }
+  if (s.robe) {
+    R(-6, -9, 12, 9, s.top); R(-6, -1, 12, 1, s.trim); R(-1, -9, 2, 8, shade(s.top, 25));
+    const f = sw > .3 ? 1 : 0; R(-3 + f, 0, 3, 1, '#1c1a1a'); R(1 - f, 0, 3, 1, '#1c1a1a');
+  } else {
+    const l = sw > .35 ? -1 : 0, r = sw < -.35 ? -1 : 0;
+    R(-4, -5 + l, 3, 4, s.pants); R(1, -5 + r, 3, 4, s.pants);
+    R(-4, -1 + l, 3, 1, '#1c1a1a'); R(1, -1 + r, 3, 1, '#1c1a1a');
+  }
+  R(-5, -14, 10, 9, s.top); R(-3, -14, 6, 1, s.trim); R(-5, -6, 10, 1, s.belt || s.trim);
+  if (s.sword && !a.drawn && !s.robe) R(-7, -9, 1, 6, '#6a5a44');            // scabbard
+  const ar = sw * 1.2 | 0;
+  const gesture = talk && a.mode !== 'window' && !a.torch && !a.drawn && !a.lying && !s.prop;
+  R(-7, -13 - ar, 2, 7, s.top); R(-7, -6 - ar, 2, 2, s.skin);
+  if (a.drawn)       { R(5, -18, 2, 5, s.top); R(5, -20, 2, 2, s.skin); R(7, -28, 1, 16, '#e6edf5'); R(6, -12, 3, 1, '#c8a02a'); R(7, -11, 1, 3, '#5a3b1f'); }
+  else if (a.torch)  { R(5, -13, 2, 5, s.top); R(5, -8, 2, 2, s.skin); R(7, -24, 1, 17, '#5a3b1f');
+                       const fl = 3 + (Math.random() * 2 | 0); R(6, -24 - fl, 3, fl + 1, '#ff8a1e'); R(7, -24 - fl + 1, 1, fl, '#ffe27a');
+                       if (!a.lying) lights.push({ x: a.x + 7 * U * a.face, y: a.y - 26 * U, r: 100, c: '255,170,70', a: .26 }); }
+  else if (PROPS[s.prop]) { R(5, -18, 2, 5, s.top); R(5, -20, 2, 2, s.skin); PROPS[s.prop](R, s); }
+  else if (s.prop === 'trumpet') { R(5, -18, 2, 5, s.top); R(5, -20, 2, 2, s.skin); R(7, -20, 9, 2, '#e8c24a'); R(15, -23, 3, 8, '#f0d060'); }
+  else if (gesture)  { R(5, -18, 2, 6, s.top); R(5, -20, 2, 2, s.skin); }
+  else               { R(5, -13 + ar, 2, 7, s.top); R(5, -6 + ar, 2, 2, s.skin); }
+  // head
+  R(-5, -23, 10, 9, s.skin);
+  const hair = s.hair;
+  if (s.style === 'long') { R(-6, -22, 4, 14, hair); R(-5, -25, 10, 3, hair); R(-2, -23, 6, 1, hair); }
+  else if (s.style === 'bald') { R(-5, -24, 10, 1, hair); R(-5, -23, 2, 5, hair); }
+  else { R(-5, -25, 10, 3, hair); R(-5, -22, 3, 5, hair); }
+  if (s.beard) { if (s.goatee) { R(1, -17, 4, 1, s.beard); R(2, -15, 3, 3, s.beard); } else { R(1, -17, 4, 1, s.beard); R(-2, -15, 7, 4, s.beard); } }
+  R(0, -19, 1, 2, '#16121a'); R(3, -19, 1, 2, '#16121a'); R(5, -17, 1, 2, shade(s.skin, -28));
+  if (talk) R(2, -16, 2, 2, '#5e1f1f'); else if (!s.beard) R(2, -16, 2, 1, shade(s.skin, -45));
+  switch (s.hat) {
+    case 'cap':     R(-6, -27, 12, 3, s.hatc); R(-6, -24, 12, 1, shade(s.hatc, -25)); break;
+    case 'beret':   R(-6, -26, 12, 3, s.hatc); R(-4, -28, 8, 2, s.hatc); R(-6, -24, 12, 1, shade(s.hatc, -25)); break;
+    case 'coif':    R(-6, -26, 12, 4, s.hatc); R(-7, -23, 3, 12, s.hatc); R(-6, -22, 2, 1, shade(s.hatc, -20)); break;
+    case 'jester':  R(-6, -27, 12, 3, s.hatc); R(-8, -31, 3, 5, s.hatc); R(5, -31, 3, 5, '#f0c030'); R(-9, -33, 2, 2, '#ffe060'); R(7, -33, 2, 2, '#ffe060'); break;
+    case 'plume':   R(-6, -27, 12, 3, s.hatc); R(-6, -24, 12, 1, shade(s.hatc, -25)); R(-8, -32, 2, 7, '#f2f2f2'); R(-9, -33, 2, 3, '#dcdcdc'); break;
+    case 'senator': R(-6, -26, 12, 2, s.hatc); R(-5, -29, 10, 3, s.hatc); break;
+    case 'corno':   R(-5, -27, 10, 4, s.hatc); R(-6, -24, 12, 1, '#e8c24a'); R(-8, -31, 4, 6, s.hatc); R(-9, -32, 2, 2, '#e8c24a'); R(-5, -27, 10, 1, '#d8584a'); break;
+    case 'helm':    R(-6, -28, 12, 5, '#8f98a8'); R(-6, -24, 12, 1, '#5d6676'); R(-1, -31, 2, 3, '#b8302b'); R(4, -23, 1, 4, '#8f98a8'); break;
+    case 'sailor':  R(-6, -27, 12, 3, '#2f4f8f'); R(-6, -24, 12, 1, '#f4f4f4'); break;
+    case 'crown':   R(-6, -27, 12, 3, '#e8c24a'); R(-6, -30, 3, 3, '#e8c24a'); R(-1, -31, 3, 4, '#e8c24a'); R(3, -30, 3, 3, '#e8c24a'); R(-1, -27, 2, 2, '#c8243a'); R(-6, -25, 12, 1, '#b8921e'); break;
+    case 'coronet': R(-6, -27, 12, 2, '#d8d8e4'); R(-6, -29, 2, 2, '#d8d8e4'); R(-1, -30, 2, 3, '#d8d8e4'); R(4, -29, 2, 2, '#d8d8e4'); R(-6, -25, 12, 1, '#9a9ab0'); break;
+    case 'mitre':   R(-6, -27, 12, 3, s.hatc); R(-5, -31, 10, 4, s.hatc); R(-3, -35, 6, 4, s.hatc); R(-1, -34, 2, 3, '#e8c24a'); R(-2, -33, 4, 1, '#e8c24a'); R(-6, -25, 12, 1, '#e8c24a'); break;
+    case 'hood':    R(-6, -27, 12, 4, s.hatc); R(-7, -24, 2, 8, s.hatc); R(5, -24, 2, 8, s.hatc); break;
+    case 'straw':   R(-8, -26, 16, 2, '#d8b860'); R(-5, -29, 10, 3, '#e6c878'); R(-5, -27, 10, 1, '#8a6a30'); break;
+    default: if (HATS[s.hat]) HATS[s.hat](R, s); break;
+    case 'veil':    R(-6, -26, 12, 3, s.hatc); R(-7, -23, 3, 15, s.hatc); R(4, -23, 3, 12, s.hatc); R(-4, -28, 8, 2, '#e8c24a'); break;
+  }
+  c.restore();
+}
+
+/* Hamlet's company, added to the shared roster (see ../sprites.js for the drawing code and the notation). */
+HATS.wreath = (R, s) => { R(-6, -26, 12, 2, '#4a8a3a'); R(-6, -27, 2, 2, '#e84a6a'); R(-3, -28, 2, 2, '#f4e04a'); R(0, -28, 2, 2, '#e8e8f4'); R(3, -28, 2, 2, '#e84a6a'); R(5, -27, 2, 2, '#f4e04a'); };
+HATS.laurel = (R, s) => { R(-6, -26, 12, 2, '#3f7a3a'); R(-6, -28, 2, 2, '#5a9a4a'); R(4, -28, 2, 2, '#5a9a4a'); };
+PROPS.pike = (R, s) => { R(7, -42, 1, 44, '#6a5a44'); R(6, -47, 3, 6, '#d0d4de'); };
+PROPS.spade = (R, s) => { R(7, -34, 1, 32, '#6a4a2a'); R(5, -3, 5, 5, '#aab0b8'); };
+PROPS.skull = (R, s) => { R(6, -30, 5, 4, '#ece6d4'); R(7, -27, 3, 2, '#ece6d4'); R(7, -29, 1, 1, '#2a2018'); R(9, -29, 1, 1, '#2a2018'); };
+PROPS.scroll = (R, s) => { R(6, -29, 6, 3, '#efe6c8'); R(6, -30, 6, 1, '#d8c890'); };
+PROPS.cup = (R, s) => { R(6, -29, 4, 3, '#e8c24a'); R(7, -26, 2, 2, '#e8c24a'); };
+
+Object.assign(CHARS, {
+  // ---- the royal house
+  ham:   { name: 'Hamlet', skin: '#efd2b6', hair: '#2a1c14', style: 'short', top: '#16161c', trim: '#b8bcc8', belt: '#8a8e9c', pants: '#101016', cloak: '#1b1b26', sword: true },
+  cla:   { name: 'King Claudius', short: 'Claudius', skin: '#e0bc98', hair: '#3a2616', style: 'short', beard: '#3a2616', robe: true, top: '#5a1f4a', trim: '#e8d27a', belt: '#e8c24a', hat: 'crown', cloak: '#7a1f2a' },
+  ger:   { name: 'Queen Gertrude', short: 'Gertrude', skin: '#f2d6bc', hair: '#b88a4a', style: 'long', robe: true, top: '#2a5a7a', trim: '#e8d27a', belt: '#e8d27a', hat: 'coronet' },
+  gho:   { name: 'The Ghost', short: 'Ghost', skin: '#c8d4dc', hair: '#c8ccd4', style: 'short', beard: '#c8ccd4', top: '#8f98a8', trim: '#c8d0dc', belt: '#6a7284', pants: '#5a6272', cloak: '#4a5262', hat: 'helm', ghost: true, sword: true },
+  pol:   { name: 'Polonius', skin: '#e0c4a2', hair: '#d8d8e0', style: 'bald', beard: '#d8d8e0', robe: true, top: '#3a5a3a', trim: '#e8d27a', belt: '#e8d27a', hat: 'senator', hatc: '#1c2c1c' },
+  oph:   { name: 'Ophelia', skin: '#f3d9c0', hair: '#9a6a3a', style: 'long', robe: true, top: '#6a90c8', trim: '#f0ead8', belt: '#f0ead8' },
+  opm:   { name: 'Ophelia', skin: '#efd2b8', hair: '#9a6a3a', style: 'long', robe: true, top: '#f2eee4', trim: '#c8b8a0', belt: '#c8b8a0', hat: 'wreath' },
+  hamk:  { name: 'Hamlet', skin: '#efd2b6', hair: '#2a1c14', style: 'short', top: '#16161c', trim: '#b8bcc8', belt: '#8a8e9c', pants: '#101016', cloak: '#1b1b26', sword: true, prop: 'skull' },
+  lae:   { name: 'Laertes', skin: '#e8c9a4', hair: '#5a3a22', style: 'short', top: '#7a2a2a', trim: '#e8d27a', belt: '#c8a050', pants: '#2a2230', cloak: '#2a2230', sword: true },
+  hor:   { name: 'Horatio', skin: '#e6c9a8', hair: '#3a2a1c', style: 'short', top: '#5a6a80', trim: '#c8d0e0', belt: '#3a4458', pants: '#2a3040', cloak: '#3a4458', hat: 'beret', hatc: '#3a4458' },
+  ros:   { name: 'Rosencrantz', short: 'Rosencrantz', skin: '#e4c4a0', hair: '#7a5a2a', style: 'short', top: '#2f7a7a', trim: '#e0d070', pants: '#24403f', hat: 'cap', hatc: '#245a5a', cloak: '#1f4a4a' },
+  gui:   { name: 'Guildenstern', short: 'Guildenstern', skin: '#dcb890', hair: '#2a1c14', style: 'short', beard: '#2a1c14', goatee: true, top: '#a87a2a', trim: '#e8d27a', pants: '#3a2c1c', hat: 'cap', hatc: '#6a4a1a', cloak: '#5a3a1a' },
+  osr:   { name: 'Osric', skin: '#f0d4b8', hair: '#c8a04a', style: 'short', top: '#d8742a', trim: '#f0e070', belt: '#2a8a8a', pants: '#2a8a8a', cloak: '#f0e070', hat: 'plume', hatc: '#2a8a8a' },
+  rey:   { name: 'Reynaldo', skin: '#dcb890', hair: '#4a3020', style: 'short', top: '#7a6a4a', trim: '#b8a070', pants: '#3a3020', hat: 'cap', hatc: '#4a3a20' },
+  vol:   { name: 'Voltemand', skin: '#dcba94', hair: '#6a4a2a', style: 'short', beard: '#6a4a2a', goatee: true, top: '#4a3a7a', trim: '#d8c070', pants: '#2a2440', hat: 'cap', hatc: '#2f2850', cloak: '#2f2850' },
+  cor:   { name: 'Cornelius', skin: '#e2c09c', hair: '#8a8a96', style: 'short', top: '#7a3a4a', trim: '#d8c070', pants: '#3a2430', hat: 'cap', hatc: '#4a2430', cloak: '#4a2430' },
+  // ---- the watch, and Norway
+  fra:   { name: 'Francisco', skin: '#e0bd98', hair: '#4a3020', style: 'short', top: '#5b4a3a', trim: '#aa8a5a', pants: '#2f2a24', hat: 'helm', prop: 'pike' },
+  bar:   { name: 'Barnardo', skin: '#d9b48c', hair: '#2a2018', style: 'short', top: '#4a5a6a', trim: '#aab0c0', pants: '#2a2f3a', hat: 'helm', cloak: '#2f3a48', sword: true },
+  mar:   { name: 'Marcellus', skin: '#e2c09c', hair: '#3a2a1c', style: 'short', top: '#4a6a4a', trim: '#c8d098', pants: '#2a3a2a', hat: 'helm', cloak: '#2f4a2f', sword: true },
+  fort:  { name: 'Fortinbras', skin: '#e4c4a0', hair: '#c8a040', style: 'short', beard: '#c8a040', top: '#8f98a8', trim: '#e8d27a', belt: '#2f5a9a', pants: '#2f3f6a', cloak: '#2f5a9a', hat: 'helm', sword: true },
+  cap:   { name: 'Norwegian Captain', short: 'Captain', skin: '#dcb890', hair: '#6a4a2a', style: 'short', top: '#6a7490', trim: '#c8d0e0', pants: '#2f3a58', hat: 'helm', sword: true },
+  fs1:   { name: 'Soldier', skin: '#e2c09c', hair: '#c8a050', style: 'short', top: '#4a6a9a', trim: '#c8d0e0', pants: '#2f3a58', hat: 'helm', prop: 'pike' },
+  fs2:   { name: 'Soldier', skin: '#d9b48c', hair: '#8a5a2a', style: 'short', top: '#4a6a9a', trim: '#c8d0e0', pants: '#2f3a58', hat: 'helm', sword: true },
+  fs3:   { name: 'Soldier', skin: '#e2c09c', hair: '#5a3a22', style: 'short', top: '#4a6a9a', trim: '#c8d0e0', pants: '#2f3a58', hat: 'helm', prop: 'pike' },
+  fs4:   { name: 'Soldier', skin: '#d6b08a', hair: '#2a2018', style: 'short', top: '#4a6a9a', trim: '#c8d0e0', pants: '#2f3a58', hat: 'helm', sword: true },
+  amb1:  { name: 'English Ambassador', short: 'Ambassador', skin: '#ecd0b0', hair: '#8a8a96', style: 'short', beard: '#8a8a96', robe: true, top: '#b8302b', trim: '#f0ead8', belt: '#e8d27a', hat: 'cap', hatc: '#7a1f1f' },
+  amb2:  { name: 'English Ambassador', short: 'Ambassador', skin: '#e2c09c', hair: '#4a3020', style: 'short', robe: true, top: '#f0ead8', trim: '#b8302b', belt: '#b8302b', hat: 'cap', hatc: '#b8302b' },
+  // ---- the players
+  pl1:   { name: 'First Player', short: '1st Player', skin: '#e6c4a0', hair: '#5a3a22', style: 'short', beard: '#5a3a22', goatee: true, top: '#8a3a8a', trim: '#f0d060', belt: '#f0d060', pants: '#2a2030', cloak: '#5a2a6a', hat: 'plume', hatc: '#8a3a8a' },
+  ply1:  { name: 'Player', skin: '#e2c09c', hair: '#3a2a1c', style: 'short', top: '#2a7a6a', trim: '#f0d060', pants: '#20302c', hat: 'beret', hatc: '#2a7a6a' },
+  ply2:  { name: 'Player', skin: '#d9b48c', hair: '#6a4a2a', style: 'short', top: '#a8582a', trim: '#f0d060', pants: '#30241c', hat: 'cap', hatc: '#7a3a1a' },
+  ply3:  { name: 'Player', skin: '#e6c7a2', hair: '#2a2018', style: 'short', top: '#3a5aa8', trim: '#f0d060', pants: '#20263a', hat: 'beret', hatc: '#2a3f7a' },
+  pk:    { name: 'Player King', short: 'Player King', skin: '#e4c4a0', hair: '#c0c0c8', style: 'short', beard: '#c0c0c8', robe: true, top: '#a82a3a', trim: '#f0d060', belt: '#f0d060', hat: 'crown', cloak: '#6a1a2a' },
+  pq:    { name: 'Player Queen', short: 'Player Queen', skin: '#f0d6bc', hair: '#6a3a22', style: 'long', robe: true, top: '#c86a8a', trim: '#f0d060', belt: '#f0d060', hat: 'coronet' },
+  pro:   { name: 'Prologue', skin: '#e2c09c', hair: '#2a2018', style: 'short', top: '#1f1f2a', trim: '#f0d060', pants: '#14141c', cloak: '#2a2a3a', hat: 'laurel' },
+  luc:   { name: 'Lucianus', skin: '#e0bc96', hair: '#14100c', style: 'short', top: '#2a2a30', trim: '#7a7a8a', pants: '#16161a', cloak: '#1a1a20', hat: 'hood', hatc: '#1a1a20' },
+  mut1:  { name: 'Mute', skin: '#dcb890', hair: '#3a2a1c', style: 'short', top: '#5a5a62', trim: '#8a8a94', pants: '#2a2a30', hat: 'hood', hatc: '#3a3a42' },
+  mut2:  { name: 'Mute', skin: '#d6b08a', hair: '#2a2018', style: 'short', top: '#62625a', trim: '#8a8a84', pants: '#2a2a28', hat: 'hood', hatc: '#3e3e38' },
+  // ---- the churchyard
+  clo1:  { name: 'First Clown', short: 'Gravedigger', skin: '#d8b088', hair: '#7a5a3a', style: 'short', top: '#8a7a52', trim: '#b8a878', pants: '#4a3c28', hat: 'straw', prop: 'spade' },
+  clo2:  { name: 'Second Clown', short: 'Gravedigger', skin: '#dcb68c', hair: '#3a2a1c', style: 'short', top: '#6a7a52', trim: '#a8b078', pants: '#3a3a28', hat: 'cap', hatc: '#4a4a30' },
+  pri:   { name: 'Priest', skin: '#e0c4a0', hair: '#9a9aa6', style: 'bald', beard: '#9a9aa6', robe: true, top: '#2a2a32', trim: '#f0ead8', belt: '#f0ead8', hat: 'hood', hatc: '#1c1c22' },
+  prs1:  { name: 'Priest', skin: '#dcc09c', hair: '#6a6a76', style: 'bald', robe: true, top: '#e8e4dc', trim: '#2a2a32', belt: '#2a2a32' },
+  prs2:  { name: 'Priest', skin: '#e2c6a2', hair: '#4a4a56', style: 'bald', robe: true, top: '#e8e4dc', trim: '#2a2a32', belt: '#2a2a32' },
+  // ---- others who speak
+  sai1:  { name: 'Sailor', skin: '#d0a67c', hair: '#6a4a2a', style: 'short', top: '#e8e6dc', trim: '#2f4f8f', pants: '#3a4a6a', hat: 'sailor' },
+  sai2:  { name: 'Sailor', skin: '#d7ad84', hair: '#2a2018', style: 'short', beard: '#2a2018', top: '#d8d4c4', trim: '#8a3a2a', pants: '#2f4f8f', hat: 'sailor' },
+  // ---- crowd
+  lrd1:  { name: 'Lord', skin: '#e2c09c', hair: '#4a3020', style: 'short', beard: '#4a3020', top: '#3a3a5a', trim: '#c8c8d8', pants: '#22222c', cloak: '#2a2a40', hat: 'cap', hatc: '#2a2a40' },
+  lrd2:  { name: 'Lord', skin: '#d9b48c', hair: '#8a8a96', style: 'short', beard: '#8a8a96', top: '#5a3a3a', trim: '#d8c070', pants: '#2a2020', cloak: '#3a2424', hat: 'cap', hatc: '#3a2424' },
+  lrd3:  { name: 'Lord', skin: '#e6c7a2', hair: '#2a2018', style: 'short', top: '#3a5a4a', trim: '#d8c070', pants: '#20302a', cloak: '#26402f', hat: 'cap', hatc: '#26402f' },
+  dan1:  { name: 'Dane', skin: '#e2c09c', hair: '#8a5a2a', style: 'short', beard: '#8a5a2a', top: '#6a5a3a', trim: '#aa8a5a', pants: '#2f2a1c', hat: 'cap', hatc: '#4a3a24', sword: true },
+  dan2:  { name: 'Dane', skin: '#d6b08a', hair: '#3a2a1c', style: 'short', top: '#5a4a3a', trim: '#aa8a5a', pants: '#2a2218', hat: 'cap', hatc: '#3a2a1c', sword: true },
+  dan3:  { name: 'Dane', skin: '#e0bd98', hair: '#c8a050', style: 'short', beard: '#c8a050', top: '#6a4a3a', trim: '#aa8a5a', pants: '#2a2018', hat: 'cap', hatc: '#4a3022', sword: true },
+});
+
+const ids = ['ham', 'cla', 'ger', 'pol', 'oph', 'lae', 'hor', 'gho', 'ros', 'osr', 'fort', 'clo1'];
+const blurb = {
+  ham:   ['Prince of Denmark', 'A student, a son, a wit, and the most famous person in English drama. He is wearing black.'],
+  cla:   ['King of Denmark, Hamlet\u2019s uncle', 'A capable, smooth ruler, with a gift for making difficult things sound settled.'],
+  ger:   ['Queen of Denmark, Hamlet\u2019s mother', 'Loving, a little frightened, and trying to keep her family in one piece.'],
+  pol:   ['Lord Chamberlain', 'The court\u2019s favourite adviser, who has never met a subject he could not give an opinion on.'],
+  oph:   ['Polonius\u2019s daughter', 'Young, obedient, and loved by two men who are about to make her life impossible.'],
+  lae:   ['Polonius\u2019s son', 'Quick-tempered and loyal, and the person Hamlet is most like.'],
+  hor:   ['Hamlet\u2019s friend', 'A scholar who is sure of his facts, until he meets a ghost. The one friend who is never false.'],
+  gho:   ['the dead King', 'A figure in armour, who can speak only to the one person who can do something about it.'],
+  ros:   ['a courtier, schoolfellow of Hamlet', 'He and Guildenstern are a double act, and both are sent by the King.'],
+  osr:   ['a young courtier', 'More feathers than substance, and extremely polite about it.'],
+  fort:  ['Prince of Norway', 'A prince with an army, a grievance, and a plan.'],
+  clo1:  ['a gravedigger', 'A countryman with a spade and a taste for riddles, who is not afraid of anything under the ground.'],
+};
+const box = document.getElementById('cast');
+for (const id of ids) {
+  const c = document.createElement('canvas'); c.width = 60; c.height = 72;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  drawActor(x, { spec: CHARS[id], x: 30, y: 99, face: 1, alpha: 1, phase: 0, walking: false, speaking: false, drawn: false, torch: false, lying: false, mode: 'stand' }, 0, []);
+  const d = document.createElement('div'); d.className = 'who';
+  d.innerHTML = `<img alt="" src="${c.toDataURL()}"><div><b>${CHARS[id].name}</b><i>${blurb[id][0]}</i>${blurb[id][1]}</div>`;
+  box.appendChild(d);
+}
+// resume + finished-act markers (the player stores these in localStorage)
+try {
+  const pos = JSON.parse(localStorage.getItem('hamlet.pos') || 'null'), done = JSON.parse(localStorage.getItem('hamlet.done') || '[]');
+  if (pos && pos.act && pos.step > 0) {
+    const b = document.getElementById('resume'); b.style.display = 'inline-block';
+    b.textContent = 'Continue: Act ' + ['', 'I', 'II', 'III', 'IV', 'V'][pos.act] + (pos.scene >= 0 ? ', scene ' + (pos.scene + 1) : '');
+    b.href = 'hamlet-act' + pos.act + '.html#' + pos.step;
+  }
+  for (const n of done) { const h = document.querySelector('[data-act="' + n + '"] h3'); if (h) h.insertAdjacentHTML('beforeend', '<span class="done">\u2713 READ</span>'); }
+} catch (e) { /* no storage: fine */ }
+
+// Game controller: D-pad / left stick moves between links, A opens, B scrolls to the top.
+const focusables = () => [...document.querySelectorAll('a[href], summary')].filter(e => e.offsetParent !== null);
+let focusIdx = -1, prevBtn = [], repeatAt = 0, heldDir = 0;
+function moveFocus(d) {
+  const f = focusables(); if (!f.length) return;
+  focusIdx = Math.max(0, Math.min(f.length - 1, (focusIdx < 0 ? (d > 0 ? -1 : f.length) : focusIdx) + d));
+  f[focusIdx].focus({ preventScroll: true }); f[focusIdx].scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+function pollPad(now) {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  for (const gp of pads) {
+    if (!gp || !gp.connected) continue;
+    const b = gp.buttons.map(x => !!(x && x.pressed)), edge = i => b[i] && !prevBtn[i], first = prevBtn.length === 0;
+    const ay = gp.axes[1] || 0, dir = (b[13] || b[15] || ay > .6) ? 1 : (b[12] || b[14] || ay < -.6) ? -1 : 0;
+    if (!first) {
+      if (dir && (dir !== heldDir || now > repeatAt)) { moveFocus(dir); repeatAt = now + (dir !== heldDir ? 420 : 160); }
+      if (edge(0)) { const el = document.activeElement; if (el && el !== document.body) el.click(); else moveFocus(1); }
+      if (edge(1)) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (edge(9)) { const go = document.querySelector('.cta .btn:not([style*="none"])'); if (go) go.click(); }
+    } else { document.querySelector('.cta .btn:not([style*="none"])').focus({ preventScroll: true }); focusIdx = focusables().indexOf(document.activeElement); }
+    heldDir = dir; prevBtn = b;
+  }
+  requestAnimationFrame(pollPad);
+}
+requestAnimationFrame(pollPad);
+})();
+</script>
+</body>
+</html>
